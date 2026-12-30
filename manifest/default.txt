@@ -5,7 +5,6 @@ mods
     mod = ZombieBuddy,
     mod = Viewpoint,
     mod = ViewpointCompleteFixes,
-    mod = ViewpointBetterTerrain,
     mod = PZVoxelStudioViewpoint,
     mod = ViewpointRoofs,
     mod = BasileDoors3D,

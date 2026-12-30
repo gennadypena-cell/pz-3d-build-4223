@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
     Project Zomboid Build 42.23.0 + Project Viewpoint 0.1.7.2 3D build installer.
-    Reproduces the 52-mod 3D build: downloads Workshop items with SteamCMD (anonymous),
+    Reproduces the 51-mod 3D build: downloads Workshop items with SteamCMD (anonymous),
     installs them into %USERPROFILE%\Zomboid\mods, applies mod.info patches,
     installs ZombieBuddy, patches the launcher, pre-approves Java mods and validates.
 
@@ -135,7 +135,6 @@ function Patch-ModInfo([string]$relPath, [string]$pattern, [string]$replacement,
 # ViewpointBarricade was renamed upstream to VPBarricadeFix
 Patch-ModInfo 'Barricades3D\common\mod.info' '(?m)^((?:\s*(?:require|loadModAfter)\s*=)[^\r\n]*?)ViewpointBarricade\b' '$1VPBarricadeFix' 'require/loadModAfter ViewpointBarricade -> VPBarricadeFix'
 # versionMax bumps for 42.23
-Patch-ModInfo 'ViewpointBetterTerrain\42\mod.info' '(?m)^versionMax=42\.21\s*$' 'versionMax=42.23' 'versionMax 42.21 -> 42.23'
 Patch-ModInfo 'ViewpointVisualFixes\42\mod.info' '(?m)^versionMax=42\.22\s*$' 'versionMax=42.23' 'versionMax 42.22 -> 42.23'
 # True Damage ships id with a space, which breaks default.txt parsing and empties the list
 Patch-ModInfo 'True Damage\mod.info' '(?m)^id=True Damage\s*$' 'id=TrueDamage' 'id=True Damage -> TrueDamage'
@@ -189,7 +188,7 @@ if (-not $SkipGamePatch) {
         $sc.TargetPath = $bat
         $sc.WorkingDirectory = $GameDir
         $sc.IconLocation = (Join-Path $GameDir 'ProjectZomboid64.exe') + ',0'
-        $sc.Description = 'Project Zomboid 42.23 + Project Viewpoint 3D (52 mods)'
+        $sc.Description = 'Project Zomboid 42.23 + Project Viewpoint 3D (51 mods)'
         $sc.Save()
         Write-Ok "desktop shortcut created: $lnk"
     } catch { Write-Warn2 "could not create desktop shortcut: $($_.Exception.Message)" }
@@ -329,5 +328,5 @@ if ($brokenIds.Count -eq 0 -and $missing.Count -eq 0 -and $problems.Count -eq 0)
 }
 Write-Host ""
 Write-Host "Next: launch ProjectZomboid64.exe (or the desktop shortcut). After ~40s check the newest"
-Write-Host "log in $zomboidDir\Logs for: [ZB] ZomboidFileSystem.loadMods(52 mods)"
+Write-Host "log in $zomboidDir\Logs for: [ZB] ZomboidFileSystem.loadMods(51 mods)"
 Write-Host "and [ViewpointCompleteFixes] loading 9 fixes."
