@@ -58,6 +58,10 @@ Read the whole document before running anything. Every fact below was verified o
    - `Barricades3D\common\mod.info`: dependency `ViewpointBarricade` was renamed upstream to `VPBarricadeFix`.
    - `ViewpointVisualFixes\42\mod.info`: `versionMax=42.22` -> `42.23`.
    - `True Damage` id fix (pitfall 3).
+   - Java bytecode patches in `patches/jars/` for 10 mods built against older 42.x / Viewpoint APIs (exact list and reasons in
+     `manifest/patches.md`): `getPlayers()`/`getObjects()` returning `List`, `PerformanceSettings.useFbos`,
+     `InventoryItem.isHeavyItem`, Viewpoint 0.1.7.2 light layout (stride 20), `TorchDraws`, `TorchBeam`, `FrameFill.fill`,
+     `SourceEntry`, climbing states, and snow shader injection markers. Original jars are backed up as `*.jar.bak_43fix`.
 9. **Memory**: default `-Xmx3072m` is too low for 3D textures. Build uses `-Xmx6144m` (needs ~16 GB RAM;
    the reference machine has 32 GB). Set in both `ProjectZomboid64.bat` and `ProjectZomboid64.json`.
 10. **Old 42.21 saves are incompatible** with this mod set/build. Start a new game.
@@ -86,7 +90,7 @@ What the script does (all steps are idempotent, backups are created):
 3. Moves old `%USERPROFILE%\Zomboid\mods` to `mods_OLD_backup_<timestamp>` if it contains anything
    except our manifest folders (set `-KeepOldMods` to skip), creates a fresh `mods` folder.
 4. Copies only the needed mod folders (from `manifest/mods.json`) into `%USERPROFILE%\Zomboid\mods`.
-5. Applies the mod.info patches listed above (Barricades 3D dependency, Viewpoint Visual Fixes versionMax, True Damage id).
+5. Applies the mod.info patches listed above (Barricades 3D dependency, Viewpoint Visual Fixes versionMax, True Damage id) and injects the Java class patches from `patches/jars/` (step 4b; backups `*.jar.bak_43fix`).
 6. Copies `ZombieBuddy.jar`, `ZombieBuddy.jar.zbs`, `zbNative.dll` from `ZombieBuddy\libs` into the game
    folder; patches `ProjectZomboid64.bat` and `ProjectZomboid64.json` (`-agentlib:zbNative`, `-Xmx6144m`).
 7. Merges SHA-256 approvals for every `javaJarFile` into
@@ -178,7 +182,8 @@ AGENT_INSTRUCTIONS.md        — this file (agent runbook, EN)
 manifest/default.txt         — exact active mod list / load order (51 IDs)
 manifest/workshop_ids.txt    — 49 Steam Workshop IDs to download
 manifest/mods.json           — workshop_id -> title -> mod folders mapping
-manifest/patches.md          — exact mod.info patches
+manifest/patches.md          — exact mod.info + Java class patches
+patches/jars/                - patched .class overlays (injected into mod jars by the installer)
 scripts/install_pz3d.ps1     — automated installer/patcher/validator
 ```
 

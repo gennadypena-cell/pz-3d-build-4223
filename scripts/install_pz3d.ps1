@@ -140,6 +140,40 @@ Patch-ModInfo 'ViewpointVisualFixes\42\mod.info' '(?m)^versionMax=42\.22\s*$' 'v
 Patch-ModInfo 'True Damage\mod.info' '(?m)^id=True Damage\s*$' 'id=TrueDamage' 'id=True Damage -> TrueDamage'
 Patch-ModInfo 'True Damage\42\mod.info' '(?m)^id=True Damage\s*$' 'id=TrueDamage' 'id=True Damage -> TrueDamage'
 
+# ---------------------------------------------------------------- 4b. Java class patches (42.23 / Viewpoint 0.1.7.2 compatibility)
+# Overlay layout: patches\jars\<jar path relative to mods dir>.jar\<entry path inside jar>
+$patchesRoot = Join-Path $RepoRoot 'patches\jars'
+if (Test-Path -LiteralPath $patchesRoot) {
+    Write-Step 'Applying Java class patches'
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $jarPatchDirs = @(Get-ChildItem -LiteralPath $patchesRoot -Directory | Where-Object { $_.Name.EndsWith('.jar') })
+    foreach ($jd in $jarPatchDirs) {
+        $jarRel = $jd.Name.Substring(0, $jd.Name.Length - 4)
+        $jar = Join-Path $modsDir $jarRel
+        if (-not (Test-Path -LiteralPath $jar)) { Write-Warn2 "jar not found (skip): $jarRel"; continue }
+        $bak = "$jar.bak_43fix"
+        if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $jar -Destination $bak }
+        $zip = [System.IO.Compression.ZipFile]::Open($jar, [System.IO.Compression.ZipArchiveMode]::Update)
+        $nClass = 0
+        try {
+            $files = @(Get-ChildItem -LiteralPath $jd.FullName -Recurse -File -Filter '*.class')
+            foreach ($f in $files) {
+                $entryName = $f.FullName.Substring($jd.FullName.Length + 1).Replace('\', '/')
+                $old = $zip.GetEntry($entryName)
+                if ($old) { $old.Delete() }
+                $ne = $zip.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
+                $s = $ne.Open()
+                $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
+                $s.Write($bytes, 0, $bytes.Length)
+                $s.Close()
+                $nClass++
+            }
+        } finally { $zip.Dispose() }
+        Write-Ok "patched $jarRel ($nClass class files)"
+    }
+}
+
 # ---------------------------------------------------------------- 5. ZombieBuddy + launcher patch
 if (-not $SkipGamePatch) {
     Write-Step "Installing ZombieBuddy and patching launcher in $GameDir"
